@@ -1,0 +1,42 @@
+# 默认团队配置
+# 小云开发团队模板
+
+team:
+  name: "小云开发团队"
+  version: "1.0.0"
+  description: "多 Agent 协作开发团队"
+
+inheritance:
+  base_agent: "main"
+  inherit_files:
+    - SOUL.md
+    - AGENTS.md
+    - USER.md
+  override_files:
+    - IDENTITY.md
+    - HEARTBEAT.md
+
+roles:
+  - id: "xiaoyun-dev"
+    name: "小云开发"
+    emoji: "💻"
+    role_type: "developer"
+    model: "alibaba-cloud/qwen3.5-plus"
+
+  - id: "xiaoyun-test"
+    name: "小云测试"
+    emoji: "✅"
+    role_type: "tester"
+    model: "alibaba-cloud/qwen3.5-plus"
+
+  - id: "xiaoyun-recorder"
+    name: "小云记录"
+    emoji: "📝"
+    role_type: "recorder"
+    model: "alibaba-cloud/qwen3.5-plus"
+
+collaboration:
+  task_assignment: "auto"
+  communication_channel: "inbox"
+  progress_update_interval: "30m"
+  health_check_interval: "15m"

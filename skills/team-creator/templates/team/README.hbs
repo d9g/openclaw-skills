@@ -1,0 +1,232 @@
+# {{teamName}} - Agent 团队
+
+{{#if teamDescription}}
+## 团队概述
+
+{{teamDescription}}
+{{/if}}
+
+**创建时间**: {{createdAt}}  
+**团队配置**: {{configFile}}  
+**Agent 数量**: {{agentCount}}
+
+---
+
+## 团队成员
+
+| 角色 | Agent ID | 工作空间 | 职责 |
+|------|----------|----------|------|
+{{#each roles}}
+| {{role_type}} | {{id}} | `agents/{{id}}/` | {{description}} |
+{{/each}}
+
+---
+
+## 快速启动
+
+### 1. 查看团队状态
+
+```bash
+# 列出所有 Agent
+openclaw agent list
+
+# 查看特定 Agent 状态
+openclaw agent status {{firstAgentId}}
+```
+
+### 2. 与 Agent 交互
+
+```bash
+# 发送消息给特定 Agent
+openclaw agent send {{firstAgentId}} "你好，请开始工作"
+
+# 查看 Agent 收件箱
+cat agents/{{firstAgentId}}/inbox/*.md
+```
+
+### 3. 配置 Gateway 唤醒（可选）
+
+编辑 `~/.openclaw/openclaw.json`，确保 agents.list 包含所有新 Agent：
+
+```json
+{
+  "agents": {
+    "list": [
+      {{#each roles}}
+      {
+        "id": "{{id}}",
+        "name": "{{name}}",
+        "workspace": "/home/admin/.openclaw/workspace/agents/{{id}}",
+        "agentDir": "/home/admin/.openclaw/agents/{{id}}",
+        "model": "{{model}}"
+      }{{#unless @last}},{{/unless}}
+      {{/each}}
+    ]
+  }
+}
+```
+
+然后重启 Gateway：
+
+```bash
+openclaw gateway restart
+```
+
+---
+
+## 配置文件
+
+### 原始配置
+
+```yaml
+{{configContent}}
+```
+
+### 配置说明
+
+{{#if configDescription}}
+{{configDescription}}
+{{else}}
+- **roles**: 定义团队中的角色列表
+- **teamName**: 团队名称（可选，默认从配置文件名派生）
+- **inheritFrom**: 继承的基 Agent（可选，默认继承主 Agent）
+{{/if}}
+
+---
+
+## 角色说明
+
+{{#each roles}}
+### {{role_type}} - {{id}}
+
+**职责**: {{description}}
+
+**工作空间**: `agents/{{id}}/`
+
+**核心文件**:
+- `IDENTITY.md` - 身份信息
+- `SOUL.md` - 核心信念
+- `HEARTBEAT.md` - 心跳任务
+- `MEMORY.md` - 长期记忆
+
+**典型工作**:
+{{#each tasks}}
+- {{this}}
+{{/each}}
+
+{{/each}}
+
+---
+
+## 团队协作流程
+
+### 任务分配流程
+
+```
+用户/调度器 → 任务公共板 → Agent 读取 inbox → 执行任务 → 更新状态
+```
+
+### 沟通机制
+
+1. **任务公共板**: `task-board/` - 任务分配和状态追踪
+2. **Inbox**: `agents/{id}/inbox/` - Agent 间消息传递
+3. **Memory**: `MEMORY.md` - 长期记忆共享
+4. **每日日志**: `memory/YYYY-MM-DD.md` - 工作日志
+
+---
+
+## 使用说明
+
+### 添加新成员
+
+```bash
+# 编辑团队配置
+vim team.yaml
+
+# 添加新角色
+roles:
+  - developer
+  - tester
+  - researcher  # 新增
+
+# 重新运行创建器（增量模式）
+team-creator create team.yaml --incremental
+```
+
+### 移除成员
+
+```bash
+# 编辑团队配置，删除角色
+# 手动清理 agents/{id}/ 目录
+# 更新 openclaw.json
+```
+
+### 备份团队
+
+```bash
+# 备份配置
+cp team.yaml team.yaml.bak
+
+# 备份所有 Agent 目录
+tar -czf team-backup.tar.gz agents/
+```
+
+---
+
+## 故障排查
+
+### Agent 未启动
+
+```bash
+# 检查 Gateway 状态
+openclaw gateway status
+
+# 查看日志
+tail -f ~/.openclaw/logs/gateway.log
+
+# 手动重启
+openclaw gateway restart
+```
+
+### Agent 不响应
+
+1. 检查 inbox 是否有通知文件
+2. 检查 memory 文件是否更新
+3. 查看 session 状态
+4. 重启 Gateway
+
+### 配置冲突
+
+```bash
+# 列出最近的备份
+team-creator rollback --list
+
+# 回滚到指定版本
+team-creator rollback backup-1234567890
+```
+
+---
+
+## 相关文件
+
+| 文件 | 说明 |
+|------|------|
+| `team.yaml` | 团队配置文件 |
+| `README.md` | 本文档 |
+| `agents/*/` | 各 Agent 工作空间 |
+| `task-board/` | 任务公共板 |
+
+---
+
+## 下一步
+
+1. **配置 Gateway** - 确保所有 Agent 被正确注册
+2. **分配初始任务** - 在 task-board 创建任务
+3. **启动团队协作** - 开始第一个项目
+
+---
+
+_团队创建成功！开始协作吧！_ 🚀☁️
+
+**生成时间**: {{generatedAt}}  
+**team-creator**: v{{version}}

@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["roles"],
+  "properties": {
+    "team": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string", "default": "1.0.0" },
+        "description": { "type": "string" }
+      }
+    },
+    "inheritance": {
+      "type": "object",
+      "properties": {
+        "base_agent": { "type": "string", "default": "main" },
+        "inherit_files": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["SOUL.md", "AGENTS.md", "USER.md"]
+        },
+        "override_files": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["IDENTITY.md", "HEARTBEAT.md"]
+        }
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string" },
+          "emoji": { "type": "string" },
+          "role_type": { 
+            "type": "string", 
+            "enum": ["developer", "tester", "recorder", "judge", "dispatcher"] 
+          },
+          "model": { "type": "string" },
+          "custom": { "type": "object" }
+        }
+      }
+    },
+    "collaboration": {
+      "type": "object",
+      "properties": {
+        "task_assignment": { "type": "string", "enum": ["auto", "manual"], "default": "auto" },
+        "communication_channel": { "type": "string", "default": "inbox" },
+        "progress_update_interval": { "type": "string", "default": "30m" }
+      }
+    }
+  }
+}
